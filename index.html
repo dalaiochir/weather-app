@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Улаанбаатар 7 хоногийн цаг агаар</title>
+<style>
+    body {
+        background: #f3f6fa;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .forecast {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .day {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        width: 150px;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .day img {
+        width: 64px;
+        height: 64px;
+    }
+    .temp {
+        font-size: 20px;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Улаанбаатар — 7 хоногийн цаг агаар</h1>
+
+<div id="forecast" class="forecast">Уншиж байна...</div>
+
+<script>
+const API_KEY = "aedc195fe21a46e484a34837252811"; // ← ЭНД ӨӨРИЙН KEY-ГЭЭ ТАВИНА
+const CITY = "Ulaanbaatar";
+
+async function loadWeather() {
+    const url = `https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${CITY}&days=7&aqi=no&alerts=no`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const forecastDiv = document.getElementById("forecast");
+
+        forecastDiv.innerHTML = ""; // clean old
+
+        data.forecast.forecastday.forEach(day => {
+            const html = `
+                <div class="day">
+                    <h3>${day.date}</h3>
+                    <img src="https:${day.day.condition.icon}" alt="">
+                    <p>${day.day.condition.text}</p>
+                    <p class="temp">Өдөр: ${day.day.maxtemp_c}°C<br>Шөнө: ${day.day.mintemp_c}°C</p>
+                </div>
+            `;
+            forecastDiv.innerHTML += html;
+        });
+
+    } catch (err) {
+        document.getElementById("forecast").innerText = "Алдаа гарлаа: " + err;
+    }
+}
+
+loadWeather();
+</script>
+
+</body>
+</html>
